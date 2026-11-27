@@ -2,7 +2,7 @@
 
   // locals
   import { normalizeCompany } from "../../types/company";
-  import { formatIndicatorLabel, getIndicatorColor, getIndicators, sortIndicatorsForIcons } from "../../types/indicator";
+  import { formatIndicatorLabel, getIndicatorColor, getIndicators, indicatorsAfterSelect, sortIndicatorsForIcons } from "../../types/indicator";
   import { createIndicatorGlyph } from "./indicator-glyph";
   import { sendMessage } from "./messaging";
 
@@ -93,6 +93,7 @@ export function showAddCompanyModal (options: AddCompanyModalOptions): void {
   // Boutons à bascule plutôt que des cases à cocher natives : LinkedIn restyle les
   // <input type="checkbox"> et les rend non cliquables dans nos éléments injectés.
   const selectedIndicators: Set<CompanyStatus> = new Set();
+  const optionByCode: Map<CompanyStatus, HTMLButtonElement> = new Map();
 
   for (const indicator of sortIndicatorsForIcons(getIndicators())) {
 
@@ -111,21 +112,24 @@ export function showAddCompanyModal (options: AddCompanyModalOptions): void {
       option.style.color = color;
     }
 
+    optionByCode.set(code, option);
+
     option.addEventListener("click", (event) => {
 
       event.preventDefault();
       event.stopPropagation();
 
-      const pressed = !selectedIndicators.has(code);
+      const enabled = !selectedIndicators.has(code);
+      const next = indicatorsAfterSelect([ ...selectedIndicators ], code, enabled);
 
-      if (pressed) {
-        selectedIndicators.add(code);
-      }
-      else {
-        selectedIndicators.delete(code);
+      selectedIndicators.clear();
+      for (const item of next) {
+        selectedIndicators.add(item);
       }
 
-      option.setAttribute("aria-pressed", String(pressed));
+      for (const [ itemCode, itemOption ] of optionByCode) {
+        itemOption.setAttribute("aria-pressed", String(selectedIndicators.has(itemCode)));
+      }
 
     });
 

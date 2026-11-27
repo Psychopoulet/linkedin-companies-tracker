@@ -429,6 +429,16 @@ describe("add company modal", () => {
         equal(quietButton.querySelector("span").classList.contains("li-tracker-icon-glyph--color-red"), true);
         equal(quietButton.querySelector("span").style.getPropertyValue("font-variant-emoji"), "");
 
+        const sometimesButton = [ ...document.querySelectorAll(".li-tracker-modal-indicator") ].find((button) => {
+
+            return button.textContent.includes("ANSWER_SOMETIMES");
+
+        });
+
+        equal(sometimesButton.style.color.length > 0, true);
+        equal(sometimesButton.querySelector("span").classList.contains("li-tracker-icon-glyph--color-yellow"), true);
+        equal(sometimesButton.querySelector("span").classList.contains("li-tracker-icon-glyph--strike"), false);
+
         bannedButton.click();
         equal(bannedButton.getAttribute("aria-pressed"), "true");
         bannedButton.click();
@@ -526,6 +536,60 @@ describe("add company modal", () => {
             chrome.runtime.sendMessage = original;
 
         }
+
+    });
+
+    it("selecting one reply indicator clears the other two", () => {
+
+        showAddCompanyModal({
+            "linkedinCode": "acme",
+            "name": "Acme",
+            "onSaved": () => {}
+        });
+
+        const answerButton = [ ...document.querySelectorAll(".li-tracker-modal-indicator") ].find((button) => {
+
+            return button.textContent.includes("ANSWER — Replies");
+
+        });
+        const sometimesButton = [ ...document.querySelectorAll(".li-tracker-modal-indicator") ].find((button) => {
+
+            return button.textContent.includes("ANSWER_SOMETIMES");
+
+        });
+        const quietButton = [ ...document.querySelectorAll(".li-tracker-modal-indicator") ].find((button) => {
+
+            return button.textContent.includes("DONT_ANSWER");
+
+        });
+        const bannedButton = [ ...document.querySelectorAll(".li-tracker-modal-indicator") ].find((button) => {
+
+            return button.textContent.includes("BANNED");
+
+        });
+
+        answerButton.click();
+        equal(answerButton.getAttribute("aria-pressed"), "true");
+
+        sometimesButton.click();
+        equal(answerButton.getAttribute("aria-pressed"), "false");
+        equal(sometimesButton.getAttribute("aria-pressed"), "true");
+        equal(quietButton.getAttribute("aria-pressed"), "false");
+
+        quietButton.click();
+        equal(sometimesButton.getAttribute("aria-pressed"), "false");
+        equal(quietButton.getAttribute("aria-pressed"), "true");
+
+        bannedButton.click();
+        equal(quietButton.getAttribute("aria-pressed"), "true");
+        equal(bannedButton.getAttribute("aria-pressed"), "true");
+
+        quietButton.click();
+        equal(quietButton.getAttribute("aria-pressed"), "false");
+        equal(bannedButton.getAttribute("aria-pressed"), "true");
+
+        document.querySelector(".li-tracker-modal-btn--secondary").click();
+        equal(isAddCompanyModalOpen(), false);
 
     });
 

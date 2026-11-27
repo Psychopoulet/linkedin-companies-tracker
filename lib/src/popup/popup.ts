@@ -2,7 +2,7 @@
 
   // locals
   import { companyLinkedinUrl, formatCompanyPopupDetail, normalizeCompany, normalizeLinkedinCode, normalizeRegistry, companySortRank } from "../types/company";
-  import { formatIndicatorLabel, getIndicatorColor, getIndicators, getIndicatorsColor, sortIndicatorsByCriticityDesc, sortIndicatorsForIcons } from "../types/indicator";
+  import { formatIndicatorLabel, getIndicatorColor, getIndicators, getIndicatorsColor, indicatorsAfterSelect, sortIndicatorsByCriticityDesc, sortIndicatorsForIcons } from "../types/indicator";
   import { createIndicatorGlyph } from "../content/shared/indicator-glyph";
   import { REGISTRY_STORAGE_KEY } from "../storage/constants";
   import { parseCompaniesJson, serializeCompanies } from "../storage/import-export";
@@ -160,6 +160,20 @@
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.value = indicator.code;
+      checkbox.addEventListener("change", () => {
+        const selected = indicatorInputs.filter((input) => {
+          return input.checked;
+        }).map((input) => {
+          return input.value;
+        });
+        const next = new Set(indicatorsAfterSelect(selected, checkbox.value, checkbox.checked));
+        for (const input of indicatorInputs) {
+          const checked = next.has(input.value);
+          if (input.checked !== checked) {
+            input.checked = checked;
+          }
+        }
+      });
       indicatorInputs.push(checkbox);
       const glyph = createIndicatorGlyph(document, indicator);
       const optionLabel = document.createElement("span");

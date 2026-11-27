@@ -12,7 +12,7 @@
 
   export interface IndicatorGlyphPaint {
     "strike": boolean;
-    "color": "green" | "red" | "none";
+    "color": "green" | "yellow" | "red" | "none";
   }
 
   export type IndicatorCode = (typeof INDICATORS)[number]["code"];
@@ -87,11 +87,25 @@
     },
     {
       "icon": "📞",
+      "criticity": "WARNING",
+      "code": "ANSWER_SOMETIMES",
+      "description": "Replies sometimes"
+    },
+    {
+      "icon": "📞",
       "criticity": "DANGER",
       "code": "DONT_ANSWER",
       "description": "Does not reply"
     }
   ] as const satisfies readonly Indicator[];
+
+  const REPLY_INDICATOR_CODES = [
+    "ANSWER",
+    "ANSWER_SOMETIMES",
+    "DONT_ANSWER"
+  ] as const satisfies readonly IndicatorCode[];
+
+  const EXCLUSIVE_INDICATOR_GROUPS = [ REPLY_INDICATOR_CODES ] as const;
 
 // private
 
@@ -109,6 +123,24 @@
 
   function _compareByCriticity (a: Indicator, b: Indicator): number {
     return _getCriticity(a.criticity).order - _getCriticity(b.criticity).order;
+  }
+
+  function _exclusiveIndicatorPeers (code: string): readonly string[] {
+
+    const group = EXCLUSIVE_INDICATOR_GROUPS.find((codes) => {
+      return codes.some((candidate) => {
+        return candidate === code;
+      });
+    });
+
+    if (group === undefined) {
+      return [];
+    }
+
+    return group.filter((candidate) => {
+      return candidate !== code;
+    });
+
   }
 
 // module
@@ -131,6 +163,10 @@ export function getIndicatorGlyphPaint (indicator: Indicator): IndicatorGlyphPai
 
   if ("ANSWER" === indicator.code) {
     paint.color = "green";
+  }
+
+  if ("ANSWER_SOMETIMES" === indicator.code) {
+    paint.color = "yellow";
   }
 
   if ("DONT_ANSWER" === indicator.code) {
@@ -172,10 +208,9 @@ export function sortIndicatorsForIcons (indicators: readonly Indicator[]): Indic
   const rest: Indicator[] = [];
 
   for (const indicator of indicators) {
-    if (
-      "ANSWER" === indicator.code
-      || "DONT_ANSWER" === indicator.code
-    ) {
+    if (REPLY_INDICATOR_CODES.some((candidate) => {
+      return candidate === indicator.code;
+    })) {
       leading.push(indicator);
     }
     else {
@@ -199,6 +234,25 @@ export function getIndicatorsColor (codes: readonly string[]): string | undefine
   }
 
   return undefined;
+
+}
+
+export function indicatorsAfterSelect <Code extends string> (
+  selected: readonly Code[],
+  code: Code,
+  enabled: boolean
+): Code[] {
+
+  const peers: Set<string> = new Set(_exclusiveIndicatorPeers(code));
+  const next = selected.filter((item) => {
+    return item !== code && (!enabled || !peers.has(item));
+  });
+
+  if (enabled) {
+    next.push(code);
+  }
+
+  return next;
 
 }
 

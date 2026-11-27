@@ -469,6 +469,14 @@ describe("popup list", () => {
             ""
         );
         equal(
+            document.querySelector("input[value=\"ANSWER_SOMETIMES\"]").nextElementSibling.classList.contains("li-tracker-icon-glyph--color-yellow"),
+            true
+        );
+        equal(
+            document.querySelector("input[value=\"ANSWER_SOMETIMES\"]").nextElementSibling.classList.contains("li-tracker-icon-glyph--strike"),
+            false
+        );
+        equal(
             document.querySelector("input[value=\"DONT_ANSWER\"]").nextElementSibling.classList.contains("li-tracker-icon-glyph--color-red"),
             true
         );
@@ -500,6 +508,44 @@ describe("popup list", () => {
             document.querySelector("input[value=\"SALARY_AND_ADVANTAGES\"]").nextElementSibling.style.getPropertyValue("font-variant-emoji"),
             ""
         );
+
+        const replyValues = [ ...document.querySelectorAll("#indicators input") ].slice(0, 3).map((input) => {
+
+            return input.value;
+
+        });
+        deepEqual(replyValues, [ "ANSWER", "ANSWER_SOMETIMES", "DONT_ANSWER" ]);
+
+        const answerInput = document.querySelector("input[value=\"ANSWER\"]");
+        const sometimesInput = document.querySelector("input[value=\"ANSWER_SOMETIMES\"]");
+        const quietInput = document.querySelector("input[value=\"DONT_ANSWER\"]");
+        const wantedInput = document.querySelector("input[value=\"WANTED\"]");
+
+        for (const input of [ answerInput, sometimesInput, quietInput, wantedInput ]) {
+
+            if (input.checked) {
+                input.click();
+            }
+
+        }
+
+        answerInput.click();
+        sometimesInput.click();
+        equal(answerInput.checked, false);
+        equal(sometimesInput.checked, true);
+        equal(quietInput.checked, false);
+
+        quietInput.click();
+        equal(sometimesInput.checked, false);
+        equal(quietInput.checked, true);
+
+        wantedInput.click();
+        equal(quietInput.checked, true);
+        equal(wantedInput.checked, true);
+
+        quietInput.click();
+        equal(quietInput.checked, false);
+        equal(wantedInput.checked, true);
 
         _item("Plain Co").querySelector("button").click();
         equal(document.getElementById("comment").value, "");

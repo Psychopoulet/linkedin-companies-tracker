@@ -3,7 +3,8 @@
   // locals
   import {
     getIndicatorByCode,
-    getIndicators
+    getIndicators,
+    indicatorsAfterSelect
   } from "./indicator";
 
 // types & interfaces
@@ -141,11 +142,11 @@ export function normalizeCompanyIndicators (indicators: unknown): CompanyStatus[
   if (!Array.isArray(indicators)) {
     return [];
   }
-  const result: CompanyStatus[] = [];
+  let result: CompanyStatus[] = [];
   for (const value of indicators) {
     const code = normalizeCompanyStatus(value);
     if (code && !result.includes(code)) {
-      result.push(code);
+      result = indicatorsAfterSelect(result, code, true);
     }
   }
   return result;
