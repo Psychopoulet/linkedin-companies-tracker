@@ -67,7 +67,7 @@ Content scripts match `https://www.linkedin.com/company/*`, `/jobs/search/*`, `/
 
 ## Indicators
 
-A company can have several indicators. The displayed color is the one with the **highest criticity order**, not the one that reads as the most severe. `OK` is last, so `WANTED` wins over `BANNED`: a company that has both is shown in green.
+A company can have several indicators. Three groups are exclusive: `WANTED` / `BANNED`, `SALARY_AND_ADVANTAGES` / `WITHOUT_SALARY_NOR_ADVANTAGES`, and `ANSWER` / `ANSWER_SOMETIMES` / `DONT_ANSWER`. Selecting one clears the others in the LinkedIn dialog and in the popup. The displayed color is the one with the **highest criticity order**, not the one that reads as the most severe. `OK` is last, so `WANTED` wins over `ANSWER`: a company that has both is shown in green.
 
 | Order | Criticity | Color |
 |------:|-----------|-------|
@@ -89,9 +89,10 @@ A company can have several indicators. The displayed color is the one with the *
 | ⚠️ | `FREELANCE` | WARNING | Freelance |
 | ❌ | `BANNED` | DANGER | Company to avoid |
 | 📞 | `ANSWER` | GOOD | Replies. The 📞 is green (`#16a34a`) |
+| 📞 | `ANSWER_SOMETIMES` | WARNING | Replies sometimes. The 📞 is yellow (`#ca8a04`) |
 | 📞 | `DONT_ANSWER` | DANGER | Does not reply |
 
-`ANSWER` draws 📞 in green (`#16a34a`). `DONT_ANSWER` draws 📞 in red (`#dc2626`). Those two icons are always shown before the others. `WITHOUT_SALARY_NOR_ADVANTAGES` draws 💵 crossed by a red strike; `SALARY_AND_ADVANTAGES` uses the same 💵 with no strike. `SUSPECT` and `FREELANCE` share the same icon. Indicators are defined in [`lib/src/types/indicator.ts`](./lib/src/types/indicator.ts).
+`ANSWER` draws 📞 in green (`#16a34a`). `ANSWER_SOMETIMES` draws 📞 in yellow (`#ca8a04`). `DONT_ANSWER` draws 📞 in red (`#dc2626`). Those three icons are always shown before the others. `WITHOUT_SALARY_NOR_ADVANTAGES` draws 💵 crossed by a red strike; `SALARY_AND_ADVANTAGES` uses the same 💵 with no strike. `SUSPECT` and `FREELANCE` share the same icon. Indicators are defined in [`lib/src/types/indicator.ts`](./lib/src/types/indicator.ts).
 
 ## Import / export
 
@@ -157,10 +158,11 @@ Data model. No Chrome APIs, no DOM.
 
 Indicator catalog and criticity.
 
-- `getIndicatorGlyphPaint` chooses the glyph treatment. `ANSWER` is a green 📞 and `DONT_ANSWER` a red 📞. Only `WITHOUT_SALARY_NOR_ADVANTAGES` is struck.
+- `getIndicatorGlyphPaint` chooses the glyph treatment. `ANSWER` is a green 📞, `ANSWER_SOMETIMES` a yellow 📞, and `DONT_ANSWER` a red 📞. Only `WITHOUT_SALARY_NOR_ADVANTAGES` is struck.
 - `getIndicators` sorts from lowest order to highest.
 - `getIndicatorByCode` looks up a code.
-- `sortIndicatorsForIcons` shows `ANSWER` and `DONT_ANSWER` before the other icons. It does not change the criticity color.
+- `sortIndicatorsForIcons` shows `ANSWER`, `ANSWER_SOMETIMES`, and `DONT_ANSWER` before the other icons. It does not change the criticity color.
+- `indicatorsAfterSelect` enforces the exclusive groups (`WANTED`/`BANNED`, the two salary indicators, and the three reply indicators). Turning one on clears the others in its group. `normalizeCompanyIndicators` applies the same rule, so a stored list keeps the last code of each group.
 - `sortIndicatorsByCriticityDesc` sorts a list of codes from highest order to lowest.
 - `getIndicatorsColor` returns the color of the highest-order indicator.
 - `formatIndicatorLabel` produces `CODE — description`.

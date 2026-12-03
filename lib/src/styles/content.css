@@ -83,6 +83,11 @@
   filter: grayscale(1) sepia(1) hue-rotate(85deg) saturate(5) !important;
 }
 
+.li-tracker-icon-glyph--color-yellow .li-tracker-icon-glyph-char {
+  font-variant-emoji: normal !important;
+  filter: grayscale(1) sepia(1) hue-rotate(10deg) saturate(7) brightness(0.95) !important;
+}
+
 .li-tracker-icon-glyph--color-red .li-tracker-icon-glyph-char {
   font-variant-emoji: normal !important;
   filter: grayscale(1) sepia(1) hue-rotate(-50deg) saturate(12) brightness(0.9) !important;

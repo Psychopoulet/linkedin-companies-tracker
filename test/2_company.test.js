@@ -18,7 +18,7 @@
         readCompanyIndicators,
         STATUS_SORT_ORDER
     } from "../lib/src/types/company.ts";
-    import { formatIndicatorLabel, getIndicatorByCode, getIndicatorColor, getIndicatorGlyphPaint, getIndicators, getIndicatorsColor, sortIndicatorsByCriticityDesc, sortIndicatorsForIcons, stripLeadingIndicatorIcon } from "../lib/src/types/indicator.ts";
+    import { formatIndicatorLabel, getIndicatorByCode, getIndicatorColor, getIndicatorGlyphPaint, getIndicators, getIndicatorsColor, indicatorsAfterSelect, sortIndicatorsByCriticityDesc, sortIndicatorsForIcons, stripLeadingIndicatorIcon } from "../lib/src/types/indicator.ts";
     import { parseCompaniesJson, serializeCompanies } from "../lib/src/storage/import-export.ts";
     import { debounce } from "../lib/src/content/shared/debounce.ts";
     import { extractLinkedinCodeFromHref, extractLinkedinCodeFromPathname } from "../lib/src/content/shared/linkedin-url.ts";
@@ -64,6 +64,20 @@ describe("company", () => {
 
         deepEqual(normalizeCompanyIndicators("WANTED"), []);
         deepEqual(normalizeCompanyIndicators([ "WANTED", "WANTED", "nope", null ]), [ "WANTED" ]);
+        deepEqual(
+            normalizeCompanyIndicators([ "ANSWER", "ANSWER_SOMETIMES", "BANNED", "DONT_ANSWER" ]),
+            [ "BANNED", "DONT_ANSWER" ]
+        );
+        deepEqual(normalizeCompanyIndicators([ "DONT_ANSWER", "WANTED" ]), [ "DONT_ANSWER", "WANTED" ]);
+        deepEqual(
+            normalizeCompanyIndicators([
+                "WANTED",
+                "BANNED",
+                "SALARY_AND_ADVANTAGES",
+                "WITHOUT_SALARY_NOR_ADVANTAGES"
+            ]),
+            [ "BANNED", "WITHOUT_SALARY_NOR_ADVANTAGES" ]
+        );
 
     });
 
@@ -285,6 +299,7 @@ describe("indicators", () => {
 
         const unpaid = getIndicatorByCode("WITHOUT_SALARY_NOR_ADVANTAGES");
         const quiet = getIndicatorByCode("DONT_ANSWER");
+        const sometimes = getIndicatorByCode("ANSWER_SOMETIMES");
 
         equal(banned === undefined ? undefined : getIndicatorColor(banned), "#dc2626");
         equal(salary === undefined ? undefined : getIndicatorColor(salary), undefined);
@@ -298,6 +313,10 @@ describe("indicators", () => {
         equal(salary === undefined ? undefined : getIndicatorGlyphPaint(salary).color, "none");
         equal(answer === undefined ? undefined : getIndicatorGlyphPaint(answer).strike, false);
         equal(answer === undefined ? undefined : getIndicatorGlyphPaint(answer).color, "green");
+        equal(sometimes === undefined ? undefined : sometimes.criticity, "WARNING");
+        equal(sometimes === undefined ? undefined : getIndicatorColor(sometimes), "#ca8a04");
+        equal(sometimes === undefined ? undefined : getIndicatorGlyphPaint(sometimes).strike, false);
+        equal(sometimes === undefined ? undefined : getIndicatorGlyphPaint(sometimes).color, "yellow");
 
     });
 
@@ -339,7 +358,7 @@ describe("indicators", () => {
 
         equal(indicators[0].code, "SALARY_AND_ADVANTAGES");
         equal(indicators.at(-1).code, "WANTED");
-        equal(indicators.length, 10);
+        equal(indicators.length, 11);
         equal(indicators[2].code, "ANSWER");
         equal(indicators[3].code, "IT_SERVICES_COMPANY");
 
@@ -362,11 +381,47 @@ describe("indicators", () => {
         deepEqual(sortIndicatorsForIcons([
             getIndicatorByCode("BANNED"),
             getIndicatorByCode("ANSWER"),
+            getIndicatorByCode("ANSWER_SOMETIMES"),
             getIndicatorByCode("SALARY_AND_ADVANTAGES"),
             getIndicatorByCode("DONT_ANSWER")
         ]).map((indicator) => {
             return indicator.code;
-        }), [ "ANSWER", "DONT_ANSWER", "BANNED", "SALARY_AND_ADVANTAGES" ]);
+        }), [ "ANSWER", "ANSWER_SOMETIMES", "DONT_ANSWER", "BANNED", "SALARY_AND_ADVANTAGES" ]);
+
+    });
+
+    it("keeps a single reply indicator selected", () => {
+
+        deepEqual(
+            indicatorsAfterSelect([ "ANSWER", "BANNED" ], "ANSWER_SOMETIMES", true),
+            [ "BANNED", "ANSWER_SOMETIMES" ]
+        );
+        deepEqual(
+            indicatorsAfterSelect([ "ANSWER_SOMETIMES", "BANNED" ], "DONT_ANSWER", true),
+            [ "BANNED", "DONT_ANSWER" ]
+        );
+        deepEqual(
+            indicatorsAfterSelect([ "DONT_ANSWER", "BANNED" ], "DONT_ANSWER", false),
+            [ "BANNED" ]
+        );
+        deepEqual(
+            indicatorsAfterSelect([ "ANSWER" ], "BANNED", true),
+            [ "ANSWER", "BANNED" ]
+        );
+        deepEqual(indicatorsAfterSelect([ "ANSWER", "WANTED" ], "WANTED", false), [ "ANSWER" ]);
+        deepEqual(
+            indicatorsAfterSelect([ "WANTED", "ANSWER" ], "BANNED", true),
+            [ "ANSWER", "BANNED" ]
+        );
+        deepEqual(indicatorsAfterSelect([ "BANNED" ], "WANTED", true), [ "WANTED" ]);
+        deepEqual(
+            indicatorsAfterSelect([ "SALARY_AND_ADVANTAGES", "ANSWER" ], "WITHOUT_SALARY_NOR_ADVANTAGES", true),
+            [ "ANSWER", "WITHOUT_SALARY_NOR_ADVANTAGES" ]
+        );
+        deepEqual(
+            indicatorsAfterSelect([ "WITHOUT_SALARY_NOR_ADVANTAGES" ], "SALARY_AND_ADVANTAGES", true),
+            [ "SALARY_AND_ADVANTAGES" ]
+        );
 
     });
 
