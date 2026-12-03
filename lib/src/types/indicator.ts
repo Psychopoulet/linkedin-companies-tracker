@@ -105,7 +105,21 @@
     "DONT_ANSWER"
   ] as const satisfies readonly IndicatorCode[];
 
-  const EXCLUSIVE_INDICATOR_GROUPS = [ REPLY_INDICATOR_CODES ] as const;
+  const STATUS_INDICATOR_CODES = [
+    "WANTED",
+    "BANNED"
+  ] as const satisfies readonly IndicatorCode[];
+
+  const SALARY_INDICATOR_CODES = [
+    "SALARY_AND_ADVANTAGES",
+    "WITHOUT_SALARY_NOR_ADVANTAGES"
+  ] as const satisfies readonly IndicatorCode[];
+
+  const EXCLUSIVE_INDICATOR_GROUPS = [
+    REPLY_INDICATOR_CODES,
+    STATUS_INDICATOR_CODES,
+    SALARY_INDICATOR_CODES
+  ] as const;
 
 // private
 

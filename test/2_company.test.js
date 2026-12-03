@@ -69,6 +69,15 @@ describe("company", () => {
             [ "BANNED", "DONT_ANSWER" ]
         );
         deepEqual(normalizeCompanyIndicators([ "DONT_ANSWER", "WANTED" ]), [ "DONT_ANSWER", "WANTED" ]);
+        deepEqual(
+            normalizeCompanyIndicators([
+                "WANTED",
+                "BANNED",
+                "SALARY_AND_ADVANTAGES",
+                "WITHOUT_SALARY_NOR_ADVANTAGES"
+            ]),
+            [ "BANNED", "WITHOUT_SALARY_NOR_ADVANTAGES" ]
+        );
 
     });
 
@@ -400,6 +409,19 @@ describe("indicators", () => {
             [ "ANSWER", "BANNED" ]
         );
         deepEqual(indicatorsAfterSelect([ "ANSWER", "WANTED" ], "WANTED", false), [ "ANSWER" ]);
+        deepEqual(
+            indicatorsAfterSelect([ "WANTED", "ANSWER" ], "BANNED", true),
+            [ "ANSWER", "BANNED" ]
+        );
+        deepEqual(indicatorsAfterSelect([ "BANNED" ], "WANTED", true), [ "WANTED" ]);
+        deepEqual(
+            indicatorsAfterSelect([ "SALARY_AND_ADVANTAGES", "ANSWER" ], "WITHOUT_SALARY_NOR_ADVANTAGES", true),
+            [ "ANSWER", "WITHOUT_SALARY_NOR_ADVANTAGES" ]
+        );
+        deepEqual(
+            indicatorsAfterSelect([ "WITHOUT_SALARY_NOR_ADVANTAGES" ], "SALARY_AND_ADVANTAGES", true),
+            [ "SALARY_AND_ADVANTAGES" ]
+        );
 
     });
 

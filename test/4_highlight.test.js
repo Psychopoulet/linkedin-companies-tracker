@@ -584,9 +584,36 @@ describe("add company modal", () => {
         equal(quietButton.getAttribute("aria-pressed"), "true");
         equal(bannedButton.getAttribute("aria-pressed"), "true");
 
+        const wantedButton = [ ...document.querySelectorAll(".li-tracker-modal-indicator") ].find((button) => {
+
+            return button.textContent.includes("WANTED");
+
+        });
+        const salaryButton = [ ...document.querySelectorAll(".li-tracker-modal-indicator") ].find((button) => {
+
+            return button.textContent.includes("SALARY_AND_ADVANTAGES");
+
+        });
+        const unpaidButton = [ ...document.querySelectorAll(".li-tracker-modal-indicator") ].find((button) => {
+
+            return button.textContent.includes("WITHOUT_SALARY_NOR_ADVANTAGES");
+
+        });
+
+        wantedButton.click();
+        equal(bannedButton.getAttribute("aria-pressed"), "false");
+        equal(wantedButton.getAttribute("aria-pressed"), "true");
+        equal(quietButton.getAttribute("aria-pressed"), "true");
+
+        salaryButton.click();
+        unpaidButton.click();
+        equal(salaryButton.getAttribute("aria-pressed"), "false");
+        equal(unpaidButton.getAttribute("aria-pressed"), "true");
+        equal(wantedButton.getAttribute("aria-pressed"), "true");
+
         quietButton.click();
         equal(quietButton.getAttribute("aria-pressed"), "false");
-        equal(bannedButton.getAttribute("aria-pressed"), "true");
+        equal(wantedButton.getAttribute("aria-pressed"), "true");
 
         document.querySelector(".li-tracker-modal-btn--secondary").click();
         equal(isAddCompanyModalOpen(), false);

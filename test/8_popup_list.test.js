@@ -547,6 +547,29 @@ describe("popup list", () => {
         equal(quietInput.checked, false);
         equal(wantedInput.checked, true);
 
+        const bannedInput = document.querySelector("input[value=\"BANNED\"]");
+        const salaryInput = document.querySelector("input[value=\"SALARY_AND_ADVANTAGES\"]");
+        const unpaidInput = document.querySelector("input[value=\"WITHOUT_SALARY_NOR_ADVANTAGES\"]");
+
+        for (const input of [ bannedInput, salaryInput, unpaidInput ]) {
+
+            if (input.checked) {
+                input.click();
+            }
+
+        }
+
+        bannedInput.click();
+        equal(wantedInput.checked, false);
+        equal(bannedInput.checked, true);
+        equal(quietInput.checked, false);
+
+        salaryInput.click();
+        unpaidInput.click();
+        equal(salaryInput.checked, false);
+        equal(unpaidInput.checked, true);
+        equal(bannedInput.checked, true);
+
         _item("Plain Co").querySelector("button").click();
         equal(document.getElementById("comment").value, "");
 
