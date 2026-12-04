@@ -291,7 +291,8 @@ describe("popup list", () => {
         ));
         await _until(() => {
 
-            return _names().includes("Gamma");
+            return _names().includes("Gamma")
+                && "1 company imported." === document.getElementById("io-message").textContent;
 
         });
         equal(document.getElementById("io-message").textContent, "1 company imported.");
@@ -644,7 +645,9 @@ describe("popup list", () => {
         ));
         await _until(() => {
 
-            return _names().includes("Gamma") && _names().includes("Delta");
+            return _names().includes("Gamma")
+                && _names().includes("Delta")
+                && "2 companies imported." === document.getElementById("io-message").textContent;
 
         });
         equal(document.getElementById("io-message").textContent, "2 companies imported.");

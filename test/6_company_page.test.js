@@ -126,6 +126,7 @@ describe("company page", () => {
                 }
 
             };
+            globalThis.__lctScannerThrows = true;
             await import("../lib/src/content/linkedin-company.ts");
 
             const title = document.getElementById("title");

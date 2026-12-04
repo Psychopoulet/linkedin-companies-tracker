@@ -1,5 +1,4 @@
 PLAN*.md
-package-lock.json
 coverage/
 lib/cjs/
 node_modules/
