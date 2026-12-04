@@ -146,6 +146,7 @@ describe("jobs page", () => {
             _install(searchPage, searchUrl);
             _silenceObserver();
             await chrome.storage.local.set(_registry(banned));
+            globalThis.__lctScannerThrows = true;
             await import("../lib/src/content/linkedin-jobs.ts");
             await _until(() => {
 

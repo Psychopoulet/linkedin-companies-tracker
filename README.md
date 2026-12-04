@@ -11,16 +11,16 @@ The popup and the LinkedIn pages send a message to the service worker. The worke
 
 ## Requirements
 
-Node.js `>= 22.23.3` (see `engines` in `package.json`).
+Node.js `>=24.23.0` and Bun `>=1.4.5` (see `engines` in `package.json`).
 
 ## Installation
 
 ```bash
-npm install
-npm run build
+bun install
+bun run build
 ```
 
-`npm run build` compiles the extension into `lib/dist/` and packages that folder into `lib/build/`.
+`bun run build` compiles the extension into `lib/dist/` and packages that folder into `lib/build/`.
 
 1. Open `chrome://extensions`
 2. Enable **Developer mode**
@@ -29,22 +29,22 @@ npm run build
 ## Development
 
 ```bash
-npm run build-back
+bun run build-back
 ```
 
 Webpack writes the extension into `lib/dist/`. Reload it in `chrome://extensions` after each build.
 
 ```bash
-npm run build-zip
+bun run build-zip
 ```
 
-Packages an existing `lib/dist/` into `lib/build/`. `npm run build` already runs this step.
+Packages an existing `lib/dist/` into `lib/build/`. `bun run build` already runs this step.
 
 ```bash
-npm run unit-tests
+bun run unit-tests
 ```
 
-Runs the Mocha tests (`test/`). `npm run tests` also runs lint, engine checks, and a full build.
+Runs the tests (`test/`). `bun run tests` also runs lint, engine checks, and a full build.
 
 ## Supported pages
 
