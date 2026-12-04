@@ -50,7 +50,7 @@
   "devDependencies": {
     "@types/chrome": "0.3.9",
     "check-node-engine": "1.2.2",
-    "check-version-modules": "2.5.3",
+    "check-version-modules": "2.6.0",
     "copy-webpack-plugin": "14.0.0",
     "eslint-plugin-personnallinter": "git+ssh://git@github.com/Psychopoulet/eslint-plugin-personnallinter",
     "html-webpack-plugin": "5.6.8",
@@ -63,10 +63,6 @@
     "used-deps-analyzer": "0.4.2",
     "webpack": "5.113.0",
     "webpack-cli": "7.3.1"
-  },
-  "overrides": {
-    "glob": "14.0.7",
-    "minimatch": "11.0.10"
   },
 
   "keywords": [
