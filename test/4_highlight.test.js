@@ -86,7 +86,7 @@ const { isAddCompanyModalOpen, showAddCompanyModal } = await import("../lib/src/
 
 describe("highlighter", () => {
 
-    before(() => {
+    beforeAll(() => {
 
         _install();
 

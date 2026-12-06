@@ -405,7 +405,7 @@ describe("registry client", () => {
 
     const added = { "message": [], "storage": [] };
 
-    before(() => {
+    beforeAll(() => {
 
         const addMessage = chrome.runtime.onMessage.addListener;
         const addStorage = chrome.storage.onChanged.addListener;

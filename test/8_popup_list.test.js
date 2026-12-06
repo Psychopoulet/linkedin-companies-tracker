@@ -126,7 +126,7 @@ function _file (name, type, text) {
 
 describe("popup list", () => {
 
-    before(async () => {
+    beforeAll(async () => {
 
         _install();
         const anchorClick = _dom.window.HTMLAnchorElement.prototype.click;
@@ -155,7 +155,7 @@ describe("popup list", () => {
 
     });
 
-    after(() => {
+    afterAll(() => {
 
         _dom?.window.close();
 
