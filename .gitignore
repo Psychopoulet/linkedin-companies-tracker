@@ -1,3 +1,4 @@
+.cursor/plans
 PLAN*.md
 coverage/
 lib/cjs/
